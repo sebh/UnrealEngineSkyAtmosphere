@@ -4,6 +4,7 @@
 #pragma once
 
 #include <vector>
+#include <cstring>
 
 enum InputKey
 {

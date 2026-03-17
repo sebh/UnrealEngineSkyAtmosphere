@@ -32,7 +32,7 @@ public:
 		mInput.mInputEvents.clear();
 	}
 
-	const HWND getHwnd() { return mHWnd; }
+	HWND getHwnd() { return mHWnd; }
 
 	void processMouseMessage(UINT message, WPARAM wParam, LPARAM lParam);
 	void processKeyMessage(UINT message, WPARAM wParam, LPARAM lParam);

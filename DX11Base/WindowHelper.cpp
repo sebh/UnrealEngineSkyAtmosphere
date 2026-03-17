@@ -58,8 +58,8 @@ LRESULT CALLBACK WindowProcess(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
 
 WindowHelper::WindowHelper(HINSTANCE hInstance, const RECT& clientRect, int nCmdShow, LPCWSTR windowName)
 	: mHInstance(hInstance)
-	, mNCmdShow(nCmdShow)
 	, mClientRect(clientRect)
+	, mNCmdShow(nCmdShow)
 {
 	mInput.init();
 
@@ -91,7 +91,7 @@ WindowHelper::WindowHelper(HINSTANCE hInstance, const RECT& clientRect, int nCmd
 	RegisterClassEx(&mWc);
 
 	// create the window and use the result as the handle
-	mHWnd = CreateWindowEx(NULL,
+	mHWnd = CreateWindowEx(0,
 		L"WindowClass1",					// name of the window class
 		windowName,							// title of the window
 		style,								// not resizable

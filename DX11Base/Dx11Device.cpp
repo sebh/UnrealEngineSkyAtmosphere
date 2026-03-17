@@ -2,8 +2,8 @@
 
 
 #include "Dx11Device.h"
-#include "D3Dcompiler.h"
-#include "Strsafe.h"
+#include "d3dcompiler.h"
+#include "strsafe.h"
 #include <comdef.h> // _com_error
 #include <iostream>
 
@@ -67,7 +67,7 @@ void Dx11Device::internalInitialise(const HWND& hWnd)
 	hr = D3D11CreateDeviceAndSwapChain(NULL,
 		D3D_DRIVER_TYPE_HARDWARE,
 		NULL,
-		DX_DEBUG_EVENT|DX_DEBUG_RESOURCE_NAME ? D3D11_CREATE_DEVICE_DEBUG : NULL,
+		DX_DEBUG_EVENT|DX_DEBUG_RESOURCE_NAME ? D3D11_CREATE_DEVICE_DEBUG : 0,
 		requestedFeatureLevels,
 		requestedFeatureLevelsCount,
 		D3D11_SDK_VERSION,
@@ -81,7 +81,7 @@ void Dx11Device::internalInitialise(const HWND& hWnd)
 #if DX_DEBUG_EVENT
 	// Could do more https://blogs.msdn.microsoft.com/chuckw/2012/11/30/direct3d-sdk-debug-layer-tricks/
 	// If this fails, make sure you have the graphic tools installed. (Apps/Manage optional features windows settings)
-	hr = mDevcon->QueryInterface(__uuidof(mUserDefinedAnnotation), reinterpret_cast<void**>(&mUserDefinedAnnotation));
+	hr = mDevcon->QueryInterface(IID_ID3DUserDefinedAnnotation, reinterpret_cast<void**>(&mUserDefinedAnnotation));
 	ATLASSERT( hr == S_OK );
 #endif // DX_DEBUG_EVENT
 
@@ -143,7 +143,7 @@ void Dx11Device::updateSwapChain(uint32 newWidth, uint32 newHeight)
 
 		// Update the back buffer RT
 		ID3D11Texture2D* backBufferTexture;// back buffer texture
-		mSwapchain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&backBufferTexture);
+		mSwapchain->GetBuffer(0, IID_ID3D11Texture2D, (LPVOID*)&backBufferTexture);
 		mDev->CreateRenderTargetView(backBufferTexture, NULL, &mBackBufferRT);
 		resetComPtr(&backBufferTexture); // This does not delete the object. Just release the ref we just got.
 
@@ -154,7 +154,7 @@ void Dx11Device::updateSwapChain(uint32 newWidth, uint32 newHeight)
 	{
 		// We get here when creating a Dx11Device
 		ID3D11Texture2D* backBufferTexture;// back buffer texture
-		mSwapchain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&backBufferTexture);
+		mSwapchain->GetBuffer(0, IID_ID3D11Texture2D, (LPVOID*)&backBufferTexture);
 		mDev->CreateRenderTargetView(backBufferTexture, NULL, &mBackBufferRT);
 
 		D3dTexture2dDesc texDesc;
@@ -180,7 +180,7 @@ void Dx11Device::swap(bool vsyncEnabled)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-RenderBuffer::RenderBuffer(D3dBufferDesc& bufferDesc, void* initialData) :
+RenderBuffer::RenderBuffer(const D3dBufferDesc& bufferDesc, void* initialData) :
 	mDesc(bufferDesc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
@@ -266,6 +266,8 @@ DXGI_FORMAT getDepthStencilViewFormatFromTypeless(DXGI_FORMAT format)
 	case DXGI_FORMAT_R32_TYPELESS:
 		return  DXGI_FORMAT_D32_FLOAT;
 		break;
+	default:
+		break;
 	}
 	ATLASSERT(false); // unknown format
 	return DXGI_FORMAT_UNKNOWN;
@@ -282,6 +284,8 @@ DXGI_FORMAT getDepthShaderResourceFormatFromTypeless(DXGI_FORMAT format)
 		break;
 	case DXGI_FORMAT_R32_TYPELESS:
 		return  DXGI_FORMAT_D32_FLOAT;
+		break;
+	default:
 		break;
 	}
 	ATLASSERT(false); // unknown format
@@ -319,11 +323,13 @@ bool isFormatTypeless(DXGI_FORMAT format)
 	case DXGI_FORMAT_BC6H_TYPELESS:
 	case DXGI_FORMAT_BC7_TYPELESS:
 		return true;
+	default:
+		break;
 	}
 	return false;
 }
 
-Texture2D::Texture2D(D3dTexture2dDesc& desc, D3dSubResourceData* initialData) :
+Texture2D::Texture2D(const D3dTexture2dDesc& desc, D3dSubResourceData* initialData) :
 	mDesc(desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
@@ -333,7 +339,8 @@ Texture2D::Texture2D(D3dTexture2dDesc& desc, D3dSubResourceData* initialData) :
 	DXGI_FORMAT format = desc.Format;
 	if (mDesc.BindFlags & D3D11_BIND_DEPTH_STENCIL)
 	{
-		CD3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc(D3D11_DSV_DIMENSION_TEXTURE2D);
+		D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc;
+		depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
 		depthStencilViewDesc.Format = getDepthStencilViewFormatFromTypeless(format);
 		HRESULT hr = device->CreateDepthStencilView(mTexture, &depthStencilViewDesc, &mDepthStencilView);
 		ATLASSERT(hr == S_OK);
@@ -352,7 +359,8 @@ Texture2D::Texture2D(D3dTexture2dDesc& desc, D3dSubResourceData* initialData) :
 	}
 	if (mDesc.BindFlags & D3D11_BIND_UNORDERED_ACCESS)
 	{
-		CD3D11_UNORDERED_ACCESS_VIEW_DESC unorderedAccessViewDesc(D3D11_UAV_DIMENSION_TEXTURE2D);
+		D3D11_UNORDERED_ACCESS_VIEW_DESC unorderedAccessViewDesc;
+		unorderedAccessViewDesc.ViewDimension = D3D11_UAV_DIMENSION_TEXTURE2D;
 		unorderedAccessViewDesc.Format = format;
 		HRESULT hr = device->CreateUnorderedAccessView(mTexture, &unorderedAccessViewDesc, &mUnorderedAccessView);
 		ATLASSERT(hr == S_OK);
@@ -387,7 +395,7 @@ Texture2D::~Texture2D()
 }
 D3dTexture2dDesc Texture2D::initDepthStencilBuffer(uint32 width, uint32 height, bool uav)
 {
-	D3dTexture2dDesc desc = { 0 };
+	D3dTexture2dDesc desc = { };
 	desc.Width = width;
 	desc.Height = height;
 	desc.MipLevels = 1;
@@ -404,7 +412,7 @@ D3dTexture2dDesc Texture2D::initDepthStencilBuffer(uint32 width, uint32 height, 
 
 D3dTexture2dDesc Texture2D::initDefault(DXGI_FORMAT format, uint32 width, uint32 height, bool renderTarget, bool uav)
 {
-	D3dTexture2dDesc desc = { 0 };
+	D3dTexture2dDesc desc = { };
 	desc.Width = width;
 	desc.Height = height;
 	desc.MipLevels = 1;
@@ -423,7 +431,7 @@ D3dTexture2dDesc Texture2D::initDefault(DXGI_FORMAT format, uint32 width, uint32
 
 
 
-Texture3D::Texture3D(D3dTexture3dDesc& desc, D3dSubResourceData* initialData) :
+Texture3D::Texture3D(const D3dTexture3dDesc& desc, D3dSubResourceData* initialData) :
 	mDesc(desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
@@ -452,7 +460,8 @@ Texture3D::Texture3D(D3dTexture3dDesc& desc, D3dSubResourceData* initialData) :
 	}
 	if (mDesc.BindFlags & D3D11_BIND_UNORDERED_ACCESS)
 	{
-		CD3D11_UNORDERED_ACCESS_VIEW_DESC unorderedAccessViewDesc(D3D11_UAV_DIMENSION_TEXTURE3D);
+		D3D11_UNORDERED_ACCESS_VIEW_DESC unorderedAccessViewDesc;
+		unorderedAccessViewDesc.ViewDimension = D3D11_UAV_DIMENSION_TEXTURE3D;
 		unorderedAccessViewDesc.Format = desc.Format;
 		HRESULT hr = device->CreateUnorderedAccessView(mTexture, &unorderedAccessViewDesc, &mUnorderedAccessView);
 		ATLASSERT(hr == S_OK);
@@ -508,7 +517,7 @@ Texture3D::~Texture3D()
 }
 D3dTexture3dDesc Texture3D::initDefault(DXGI_FORMAT format, uint32 width, uint32 height, uint32 depth, bool renderTarget, bool uav)
 {
-	D3dTexture3dDesc desc = { 0 };
+	D3dTexture3dDesc desc = { };
 	desc.Width = width;
 	desc.Height = height;
 	desc.Depth = depth;
@@ -523,7 +532,7 @@ D3dTexture3dDesc Texture3D::initDefault(DXGI_FORMAT format, uint32 width, uint32
 
 
 
-SamplerState::SamplerState(D3dSamplerDesc& desc)
+SamplerState::SamplerState(const D3dSamplerDesc& desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
 	HRESULT hr = device->CreateSamplerState(&desc, &mSampler);
@@ -535,7 +544,7 @@ SamplerState::~SamplerState()
 }
 D3dSamplerDesc SamplerState::initLinearClamp()
 {
-	D3dSamplerDesc desc = { 0 };
+	D3dSamplerDesc desc = { };
 	desc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
 	desc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
 	desc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -550,7 +559,7 @@ D3dSamplerDesc SamplerState::initLinearClamp()
 }
 D3dSamplerDesc SamplerState::initPointClamp()
 {
-	D3dSamplerDesc desc = { 0 };
+	D3dSamplerDesc desc = { };
 	desc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
 	desc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
 	desc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -565,7 +574,7 @@ D3dSamplerDesc SamplerState::initPointClamp()
 }
 D3dSamplerDesc SamplerState::initShadowCmpClamp()
 {
-	D3dSamplerDesc desc = { 0 };
+	D3dSamplerDesc desc = { };
 	desc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
 	desc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
 	desc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -585,7 +594,7 @@ D3dSamplerDesc SamplerState::initShadowCmpClamp()
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-DepthStencilState::DepthStencilState(D3dDepthStencilDesc& desc)
+DepthStencilState::DepthStencilState(const D3dDepthStencilDesc& desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
 	HRESULT hr = device->CreateDepthStencilState(&desc, &mState);
@@ -597,7 +606,7 @@ DepthStencilState::~DepthStencilState()
 }
 D3dDepthStencilDesc DepthStencilState::initDefaultDepthOnStencilOff()
 {
-	D3dDepthStencilDesc desc = { 0 };
+	D3dDepthStencilDesc desc = { };
 	// Depth test parameters
 	desc.DepthEnable = true;
 	desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
@@ -620,7 +629,7 @@ D3dDepthStencilDesc DepthStencilState::initDefaultDepthOnStencilOff()
 }
 D3dDepthStencilDesc DepthStencilState::initDepthNoWriteStencilOff()
 {
-	D3dDepthStencilDesc desc = { 0 };
+	D3dDepthStencilDesc desc = { };
 	// Depth test parameters
 	desc.DepthEnable = true;
 	desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
@@ -642,7 +651,7 @@ D3dDepthStencilDesc DepthStencilState::initDepthNoWriteStencilOff()
 	return desc;
 }
 
-RasterizerState::RasterizerState(D3dRasterizerDesc& desc)
+RasterizerState::RasterizerState(const D3dRasterizerDesc& desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
 	HRESULT hr = device->CreateRasterizerState(&desc, &mState);
@@ -654,7 +663,7 @@ RasterizerState::~RasterizerState()
 }
 D3dRasterizerDesc RasterizerState::initDefaultState()
 {
-	D3dRasterizerDesc desc = { 0 };
+	D3dRasterizerDesc desc = { };
 	ZeroMemory(&desc, sizeof(D3dRasterizerDesc));
 	desc.AntialiasedLineEnable = FALSE;
 	desc.CullMode = D3D11_CULL_BACK;
@@ -670,7 +679,7 @@ D3dRasterizerDesc RasterizerState::initDefaultState()
 }
 
 
-BlendState::BlendState(D3dBlendDesc & desc)
+BlendState::BlendState(const D3dBlendDesc & desc)
 {
 	ID3D11Device* device = g_dx11Device->getDevice();
 	HRESULT hr = device->CreateBlendState(&desc, &mState);
@@ -682,7 +691,7 @@ BlendState::~BlendState()
 }
 D3dBlendDesc BlendState::initDisabledState()
 {
-	D3dBlendDesc desc = { 0 };
+	D3dBlendDesc desc = { };
 	desc.AlphaToCoverageEnable = false;
 	desc.IndependentBlendEnable = false;
 	desc.RenderTarget[0].BlendEnable = false;
@@ -697,7 +706,7 @@ D3dBlendDesc BlendState::initDisabledState()
 }
 D3dBlendDesc BlendState::initPreMultBlendState()
 {
-	D3dBlendDesc desc = { 0 };
+	D3dBlendDesc desc = { };
 	desc.AlphaToCoverageEnable = false;
 	desc.IndependentBlendEnable = false;
 	desc.RenderTarget[0].BlendEnable = true;
@@ -712,7 +721,7 @@ D3dBlendDesc BlendState::initPreMultBlendState()
 }
 D3dBlendDesc BlendState::initPreMultDualBlendState()
 {
-	D3dBlendDesc desc = { 0 };
+	D3dBlendDesc desc = { };
 	desc.AlphaToCoverageEnable = false;
 	desc.IndependentBlendEnable = false;
 	desc.RenderTarget[0].BlendEnable = true;
@@ -727,7 +736,7 @@ D3dBlendDesc BlendState::initPreMultDualBlendState()
 }
 D3dBlendDesc BlendState::initAdditiveState()
 {
-	D3dBlendDesc desc = { 0 };
+	D3dBlendDesc desc = { };
 	desc.AlphaToCoverageEnable = false;
 	desc.IndependentBlendEnable = false;
 	desc.RenderTarget[0].BlendEnable = true;
@@ -784,11 +793,11 @@ static ID3D10Blob* compileShader(const TCHAR* filename, const char* entryFunctio
 		if (!validMacroCount)
 		{
 			OutputDebugStringA("\nNumber of macro is too high for shader ");
-			OutputDebugStringW(filename);
+			OutputDebugString(filename);
 			OutputDebugStringA("\n");
 			return NULL;
 		}
-		for (int32 m = 0; m < macrosCount; ++m)
+		for (size_t m = 0; m < macrosCount; ++m)
 		{
 			const ShaderMacro& sm = macros->at(m);
 			shaderMacros[m] = { sm.Name.c_str() , sm.Definition.c_str() };
@@ -809,24 +818,30 @@ static ID3D10Blob* compileShader(const TCHAR* filename, const char* entryFunctio
 
 	if (FAILED(hr))
 	{
+		_com_error err(hr);
 		OutputDebugStringA("\n===> Failed to compile shader: function=");
 		OutputDebugStringA(entryFunction);
 		OutputDebugStringA(", profile=");
 		OutputDebugStringA(profile);
 		OutputDebugStringA(", file=");
-		OutputDebugStringW(filename);
+		OutputDebugString(filename);
 		OutputDebugStringA(" :\n");
 		OutputDebugStringA(" HResult = "); 
-		_com_error err(hr);
-		OutputDebugStringW(err.ErrorMessage());
+		OutputDebugString(err.ErrorMessage());
 		OutputDebugStringA("\n");
+		std::wcout << L"\n===> Failed to compile shader: function=" << entryFunction << L", profile=" << profile << L", file=";
+		std::wcout << filename << L" :\n";
+		std::wcout << L" HResult = ";
+		std::wcout << err.ErrorMessage() << L'\n';
 		if (errorbuffer)
 		{
 			OutputDebugStringA((char*)errorbuffer->GetBufferPointer());
+			std::cout << (char*)errorbuffer->GetBufferPointer();
 			resetComPtr(&errorbuffer);
 		}
 		resetComPtr(&shaderBuffer);
 		OutputDebugStringA("\n\n");
+		std::cout << "\n\n";
 		return NULL;
 	}
 	return shaderBuffer;
@@ -1177,7 +1192,7 @@ void DxGpuPerformance::endFrame()
 			if (!node)
 				continue;				// This can happen when a timer is registered later when some features are enabled.
 
-			minBeginTime = min(minBeginTime, node->mBeginTick);
+			minBeginTime = std::min(minBeginTime, node->mBeginTick);
 		}
 
 

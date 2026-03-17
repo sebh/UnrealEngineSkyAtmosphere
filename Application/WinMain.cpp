@@ -1,14 +1,14 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 
-#include "Dx11Base/WindowHelper.h"
-#include "Dx11Base/Dx11Device.h"
+#include "DX11Base/WindowHelper.h"
+#include "DX11Base/Dx11Device.h"
 
 #include "Game.h"
 
 #include <imgui.h>
-#include "imgui\examples\imgui_impl_dx11.h" 
-#include "imgui\examples\imgui_impl_win32.h"
+#include "imgui/examples/imgui_impl_dx11.h" 
+#include "imgui/examples/imgui_impl_win32.h"
 
 // Declaration of a Imgui function we need (see imgui_impl_win32.h)
 IMGUI_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -72,7 +72,7 @@ int WINAPI WinMain(HINSTANCE hInstance,
 	win.setWindowResizedCallback(windowResizedCallback);
 
 
-	MSG msg = { 0 };
+	MSG msg = { };
 	while (true)
 	{
 		bool msgValid = win.translateSingleMessage(msg);
@@ -152,7 +152,7 @@ int WINAPI WinMain(HINSTANCE hInstance,
 								ImGui::Button(debugStr, ImVec2(node->mLastDurationMs * msToPixel, 0.0f));
 								if (ImGui::IsItemHovered())
 								{
-									ImGui::SetTooltip(debugStr);
+									ImGui::SetTooltip("%s", debugStr);
 								}
 								ImGui::SameLine();
 								ImGui::PopItemWidth();
@@ -195,16 +195,16 @@ int WINAPI WinMain(HINSTANCE hInstance,
 					static void(*textPrintTimerGraphRecurse)(const DxGpuPerformance::TimerGraphNode*, int)
 						= [](const DxGpuPerformance::TimerGraphNode* node, int level) -> void
 					{
-						char* levelOffset = "---------------";	// 16 chars
-						unsigned int levelShift = 16 - 2 * level - 1;
-						char* levelOffsetPtr = levelOffset + (levelShift<0 ? 0 : levelShift); // cheap way to add shifting to a printf
+						const char* levelOffset = "---------------";	// 16 chars
+						int levelShift = 16 - 2 * level - 1;
+						const char* levelOffsetPtr = levelOffset + (levelShift<0 ? 0 : levelShift); // cheap way to add shifting to a printf
 
 						char debugStr[128];
 						sprintf_s(debugStr, 128, "%s%s %.3f ms\n", levelOffsetPtr, node->name.c_str(), node->mLastDurationMs);
 					#if 0
 						OutputDebugStringA(debugStr);
 					#else
-						ImGui::TextColored(ImVec4(node->r, node->g, node->b, 1.0f), debugStr);
+						ImGui::TextColored(ImVec4(node->r, node->g, node->b, 1.0f), "%s", debugStr);
 					#endif
 
 						for (auto& node : node->subGraph)

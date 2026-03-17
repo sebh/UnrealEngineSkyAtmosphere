@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "Dx11Base/WindowInput.h"
-#include "Dx11Base/Dx11Device.h"
+#include "DX11Base/WindowInput.h"
+#include "DX11Base/Dx11Device.h"
 
 
 #include "SkyAtmosphereCommon.h"
@@ -61,8 +61,8 @@ private:
 	{
 		float position[3];
 	};
-	RenderBuffer* vertexBuffer;
-	RenderBuffer* indexBuffer;
+	RenderBuffer* vertexBuffer = nullptr;
+	RenderBuffer* indexBuffer = nullptr;
 
 	//
 	// Testing some GPU buffers and shaders 
@@ -90,42 +90,42 @@ private:
 		float pad[2];
 	};
 	typedef ConstantBuffer<CommonConstantBufferStructure> CommonConstantBuffer;
-	CommonConstantBuffer* mConstantBuffer;
+	CommonConstantBuffer* mConstantBuffer = nullptr;
 	CommonConstantBufferStructure mConstantBufferCPU;
 
-	RenderBuffer* mSomeBuffer;
-	D3dUnorderedAccessView* mSomeBufferUavView;
+	RenderBuffer* mSomeBuffer = nullptr;
+	D3dUnorderedAccessView* mSomeBufferUavView = nullptr;
 
-	DepthStencilState* mDefaultDepthStencilState;
-	DepthStencilState* mDisabledDepthStencilState;
-	BlendState* mDefaultBlendState;
-	RasterizerState* mDefaultRasterizerState;
-	RasterizerState* mShadowRasterizerState;
+	DepthStencilState* mDefaultDepthStencilState = nullptr;
+	DepthStencilState* mDisabledDepthStencilState = nullptr;
+	BlendState* mDefaultBlendState = nullptr;
+	RasterizerState* mDefaultRasterizerState = nullptr;
+	RasterizerState* mShadowRasterizerState = nullptr;
 
-	VertexShader* mVertexShader;
-	VertexShader* mScreenVertexShader;
+	VertexShader* mVertexShader = nullptr;
+	VertexShader* mScreenVertexShader = nullptr;
 
-	VertexShader* mTerrainVertexShader;
-	PixelShader*  mTerrainPixelShader;
+	VertexShader* mTerrainVertexShader = nullptr;
+	PixelShader*  mTerrainPixelShader = nullptr;
 
-	PixelShader*  mApplySkyAtmosphereShader;
-	PixelShader*  mPostProcessShader;
+	PixelShader*  mApplySkyAtmosphereShader = nullptr;
+	PixelShader*  mPostProcessShader = nullptr;
 
-	D3dInputLayout* mLayout;
+	D3dInputLayout* mLayout = nullptr;
 
-	Texture2D* mPathTracingLuminanceBuffer;
-	Texture2D* mPathTracingTransmittanceBuffer;
+	Texture2D* mPathTracingLuminanceBuffer = nullptr;
+	Texture2D* mPathTracingTransmittanceBuffer = nullptr;
 
-	Texture2D* mFrameAtmosphereBuffer;
+	Texture2D* mFrameAtmosphereBuffer = nullptr;
 
-	Texture2D* mBackBufferHdr;
-	Texture2D* mBackBufferDepth;
-	Texture2D* mBackBufferHdrStagingTexture;
+	Texture2D* mBackBufferHdr = nullptr;
+	Texture2D* mBackBufferDepth = nullptr;
+	Texture2D* mBackBufferHdrStagingTexture = nullptr;
 
-	Texture2D* mShadowMap;
+	Texture2D* mShadowMap = nullptr;
 
-	Texture2D* mTerrainHeightmapTex;
-	Texture2D* mBlueNoise2dTex;
+	Texture2D* mTerrainHeightmapTex = nullptr;
+	Texture2D* mBlueNoise2dTex = nullptr;
 
 	uint32 mFrameId = 0;
 	bool takeScreenShot = false;
@@ -217,34 +217,34 @@ private:
 		float2   pad01;
 	};
 	typedef ConstantBuffer<SkyAtmosphereSideConstantBufferStructure> SkyAtmosphereSideConstantBuffer;
-	SkyAtmosphereSideConstantBuffer* SkyAtmosphereSideBuffer;
+	SkyAtmosphereSideConstantBuffer* SkyAtmosphereSideBuffer = nullptr;
 
-	SamplerState* SamplerLinear;
-	SamplerState* SamplerShadow;
+	SamplerState* SamplerLinear = nullptr;
+	SamplerState* SamplerShadow = nullptr;
 
-	BlendState* Blend0Nop1Add;
-	BlendState* BlendAddRGBA;
-	BlendState* BlendPreMutlAlpha;
-	BlendState* BlendLuminanceTransmittance;
+	BlendState* Blend0Nop1Add = nullptr;
+	BlendState* BlendAddRGBA = nullptr;
+	BlendState* BlendPreMutlAlpha = nullptr;
+	BlendState* BlendLuminanceTransmittance = nullptr;
 
-	PixelShader*  TransmittanceLutPS;
-	PixelShader*  DirectIrradianceLutPS;
-	PixelShader*  SingleScatteringLutPS;
-	PixelShader*  ScatteringDensityLutPS;
-	PixelShader*  IndirectIrradianceLutPS;
-	PixelShader*  MultipleScatteringLutPS;
+	PixelShader*  TransmittanceLutPS = nullptr;
+	PixelShader*  DirectIrradianceLutPS = nullptr;
+	PixelShader*  SingleScatteringLutPS = nullptr;
+	PixelShader*  ScatteringDensityLutPS = nullptr;
+	PixelShader*  IndirectIrradianceLutPS = nullptr;
+	PixelShader*  MultipleScatteringLutPS = nullptr;
 
-	PixelShader*  CameraVolumesPS;
+	PixelShader*  CameraVolumesPS = nullptr;
 
-	GeometryShader*  GeometryGS;
+	GeometryShader*  GeometryGS = nullptr;
 
 	LookUpTablesInfo LutsInfo;
 	AtmosphereInfo AtmosphereInfos;
 	AtmosphereInfo AtmosphereInfosSaved;
 	LookUpTables LUTs;
 	TempLookUpTables TempLUTs;
-	Texture3D* AtmosphereCameraScatteringVolume;
-	Texture3D* AtmosphereCameraTransmittanceVolume;
+	Texture3D* AtmosphereCameraScatteringVolume = nullptr;
+	Texture3D* AtmosphereCameraTransmittanceVolume = nullptr;
 
 	const uint32 ShadowmapSize = 4096;
 	float4x4 mShadowmapViewProjMat;
@@ -260,7 +260,7 @@ private:
 	float viewPitch = 0.0f;
 	float viewYaw = 0.0f;
 
-	PixelShader*  RenderWithLutPS;
+	PixelShader*  RenderWithLutPS = nullptr;
 
 
 
@@ -300,8 +300,8 @@ private:
 		FastAerialPerspectiveEnabled,
 		FastAerialPerspectiveCount
 	};
-	PixelShader* RenderPathTracingPS[TransmittanceMethodCount][GroundGlobalIlluminationCount][ShadowmapCount][MultiScatApproxCount];
-	PixelShader* RenderRayMarchingPS[MultiScatApproxCount][FastSkyCount][ColoredTransmittanceCount][FastAerialPerspectiveCount][ShadowmapCount];
+	PixelShader* RenderPathTracingPS[TransmittanceMethodCount][GroundGlobalIlluminationCount][ShadowmapCount][MultiScatApproxCount] = {};
+	PixelShader* RenderRayMarchingPS[MultiScatApproxCount][FastSkyCount][ColoredTransmittanceCount][FastAerialPerspectiveCount][ShadowmapCount] = {};
 	int currentTransPermutation = TransmittanceMethodLUT;
 	bool currentShadowPermutation = false;
 	float currentMultipleScatteringFactor = 1.0f;
@@ -310,14 +310,14 @@ private:
 	bool currentColoredTransmittance = false;
 	float currentAtmosphereHeight = -1.0f;
 
-	Texture2D* mTransmittanceTex;
-	Texture2D* MultiScattTex;
-	Texture2D* MultiScattStep0Tex;
-	Texture2D* mSkyViewLutTex;
-	PixelShader* RenderTransmittanceLutPS;
-	PixelShader* SkyViewLutPS[MultiScatApproxCount];
-	PixelShader* CameraVolumesRayMarchPS[MultiScatApproxCount];
-	ComputeShader*  NewMuliScattLutCS;
+	Texture2D* mTransmittanceTex = nullptr;
+	Texture2D* MultiScattTex = nullptr;
+	Texture2D* MultiScattStep0Tex = nullptr;
+	Texture2D* mSkyViewLutTex = nullptr;
+	PixelShader* RenderTransmittanceLutPS = nullptr;
+	PixelShader* SkyViewLutPS[MultiScatApproxCount] = {};
+	PixelShader* CameraVolumesRayMarchPS[MultiScatApproxCount] = {};
+	ComputeShader*  NewMuliScattLutCS = nullptr;
 
 	// UI
 	float uiCamHeight = 0.5f;

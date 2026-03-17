@@ -148,7 +148,7 @@ void Game::renderPathTracing()
 
 		GpuDebugState& gds = mUpdateDebugState ? mDebugState : mDummyDebugState;
 		D3dUnorderedAccessView* const uavs[2] = { gds.gpuDebugLineBufferUAV, gds.gpuDebugLineDispatchIndUAV };
-		UINT const uavInitCounts[2] = { -1, -1 };
+		UINT const uavInitCounts[2] = { static_cast<UINT>(-1), static_cast<UINT>(-1) };
 		if (GameMode)
 		{
 			context->OMSetRenderTargetsAndUnorderedAccessViews(1, &mFrameAtmosphereBuffer->mRenderTargetView, nullptr, 2, 2, uavs, uavInitCounts);
@@ -218,7 +218,7 @@ void Game::renderRayMarching()
 
 		GpuDebugState& gds = mUpdateDebugState ? mDebugState : mDummyDebugState;
 		D3dUnorderedAccessView* const uavs[2] = { gds.gpuDebugLineBufferUAV, gds.gpuDebugLineDispatchIndUAV };
-		UINT const uavInitCounts[2] = { -1, -1 };
+		UINT const uavInitCounts[2] = { static_cast<UINT>(-1), static_cast<UINT>(-1) };
 		context->OMSetRenderTargetsAndUnorderedAccessViews(1, &mBackBufferHdr->mRenderTargetView, nullptr, 2, 2, uavs, uavInitCounts);
 		context->OMSetDepthStencilState(mDisabledDepthStencilState->mState, 0);
 
@@ -289,7 +289,7 @@ void Game::RenderSkyAtmosphereOverOpaque()
 
 		GpuDebugState& gds = mUpdateDebugState ? mDebugState : mDummyDebugState;
 		D3dUnorderedAccessView* const uavs[2] = { gds.gpuDebugLineBufferUAV, gds.gpuDebugLineDispatchIndUAV };
-		UINT const uavInitCounts[2] = { -1, -1 };
+		UINT const uavInitCounts[2] = { static_cast<UINT>(-1), static_cast<UINT>(-1) };
 		context->OMSetRenderTargetsAndUnorderedAccessViews(1, &mBackBufferHdr->mRenderTargetView, mBackBufferDepth->mDepthStencilView, 0, 0, nullptr, nullptr);
 		context->OMSetDepthStencilState(mDisabledDepthStencilState->mState, 0);
 		context->OMSetBlendState(BlendLuminanceTransmittance->mState, nullptr, 0xffffffff);

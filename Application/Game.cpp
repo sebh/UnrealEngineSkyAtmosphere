@@ -263,7 +263,7 @@ void Game::initialise()
 
 //////////////////////////////////////////////////////////////////////////
 
-auto createTexture2dFromExr = [&](const char *filename)
+auto createTexture2dFromExr = [](const char *filename)
 {
 	const char* exrErrorStr = nullptr;
 
@@ -634,9 +634,9 @@ void Game::update(const WindowInputData& inputData)
 		float3 focusPosition2 = float3(mCamPosFinal.x + mViewDir.x, mCamPosFinal.y + mViewDir.y, mCamPosFinal.z + mViewDir.z);
 		FXMVECTOR eyePosition = XMLoadFloat3(&mCamPosFinal);
 		FXMVECTOR focusPosition = XMLoadFloat3(&focusPosition2);
-		FXMVECTOR upDirection = { 0.0f, 0.0f, 1.0f, 0.0f };	// Unreal z-up
+		XMFLOAT4 upDirection = { 0.0f, 0.0f, 1.0f, 0.0f };	// Unreal z-up
 
-		mViewMat = XMMatrixLookAtLH(eyePosition, focusPosition, upDirection);
+		mViewMat = XMMatrixLookAtLH(eyePosition, focusPosition, XMLoadFloat4(&upDirection));
 		mProjMat = XMMatrixPerspectiveFovLH(66.6f*3.14159f / 180.0f, aspectRatioXOverY, 0.1f, 20000.0f);
 		mViewProjMat = XMMatrixMultiply(mViewMat, mProjMat);
 	}
@@ -650,10 +650,10 @@ void Game::update(const WindowInputData& inputData)
 	{
 	//	const float xOffset = -0.45 * 100.0f;
 	//	const float yOffset = 0.4 * 100.0f;
-		FXMVECTOR eyePosition = { 0.0f,  0.0f, 0.0f, 1.0 };
-		FXMVECTOR focusPosition = { 0.0f - mSunDir.x, 0.0f - mSunDir.y, 0.0f - mSunDir.z, 0.0f};
-		FXMVECTOR upDirection = { 0.0f, 0.0f, 1.0f, 0.0f };	// Unreal z-up
-		XMMATRIX viewMatrix = XMMatrixLookAtLH(eyePosition, focusPosition, upDirection);
+		XMFLOAT4 eyePosition = { 0.0f,  0.0f, 0.0f, 1.0 };
+		XMFLOAT4 focusPosition = { 0.0f - mSunDir.x, 0.0f - mSunDir.y, 0.0f - mSunDir.z, 0.0f};
+		XMFLOAT4 upDirection = { 0.0f, 0.0f, 1.0f, 0.0f };	// Unreal z-up
+		XMMATRIX viewMatrix = XMMatrixLookAtLH(XMLoadFloat4(&eyePosition), XMLoadFloat4(&focusPosition), XMLoadFloat4(&upDirection));
 
 		XMMATRIX projMatrix = XMMatrixOrthographicOffCenterLH
 		(
@@ -671,12 +671,12 @@ void Game::update(const WindowInputData& inputData)
 
 auto EqualFloat3 = [](const GlslVec3& a, const GlslVec3& b) {return a.x == b.x && a.y == b.y && a.z == b.z; };
 auto CreateGlslVec3 = [](float x, float y, float z) {GlslVec3 vec = { x, y, z }; return vec; };
-auto length3 = [](GlslVec3& v) {return sqrtf(v.x*v.x + v.y*v.y + v.z*v.z); };
-auto normalize3 = [](GlslVec3& v, float l) {GlslVec3 r; r.x = v.x / l, r.y = v.y / l, r.z = v.z / l; return r; };
-auto scale3 = [](GlslVec3& v, float l) {GlslVec3 r; r.x = v.x * l, r.y = v.y * l, r.z = v.z * l; return r; };
-auto sub3 = [](GlslVec3& a, GlslVec3& b) {GlslVec3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; };
-auto add3 = [](GlslVec3& a, GlslVec3& b) {GlslVec3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; };
-auto MaxZero3 = [](GlslVec3& a) {GlslVec3 r; r.x=a.x>0.0f?a.x:0.0f; r.y=a.y>0.0f?a.y:0.0f; r.z=a.z>0.0f?a.z:0.0f; return r; };
+auto length3 = [](const GlslVec3& v) {return sqrtf(v.x*v.x + v.y*v.y + v.z*v.z); };
+auto normalize3 = [](const GlslVec3& v, float l) {GlslVec3 r; r.x = v.x / l, r.y = v.y / l, r.z = v.z / l; return r; };
+auto scale3 = [](const GlslVec3& v, float l) {GlslVec3 r; r.x = v.x * l, r.y = v.y * l, r.z = v.z * l; return r; };
+auto sub3 = [](const GlslVec3& a, const GlslVec3& b) {GlslVec3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; };
+auto add3 = [](const GlslVec3& a, const GlslVec3& b) {GlslVec3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; };
+auto MaxZero3 = [](const GlslVec3& a) {GlslVec3 r; r.x=a.x>0.0f?a.x:0.0f; r.y=a.y>0.0f?a.y:0.0f; r.z=a.z>0.0f?a.z:0.0f; return r; };
 
 
 void Game::updateSkyAtmosphereConstant()
@@ -797,7 +797,7 @@ void Game::render()
 
 		char tmp[512];
 		sprintf_s(tmp, sizeof(tmp), "Frame %i", mFrameId);
-		ImGui::Text(tmp);
+		ImGui::Text("%s", tmp);
 
 		ImGui::Checkbox("ClearDebug", &mClearDebugState);
 		ImGui::Checkbox("UpdateDebug", &mUpdateDebugState);
