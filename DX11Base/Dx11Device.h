@@ -10,6 +10,9 @@
 #include <map>
 #include <string>
 #include <vector>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <windowsx.h>
 #include <d3d11.h>

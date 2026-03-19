@@ -6,6 +6,7 @@
 #include "strsafe.h"
 #include <comdef.h> // _com_error
 #include <iostream>
+#include <algorithm>
 
 // Good dx tutorial: http://www.directxtutorial.com/Lesson.aspx?lessonid=11-4-2
 // Dx debug API http://seanmiddleditch.com/direct3d-11-debug-api-tricks/, also https://msdn.microsoft.com/en-us/library/windows/desktop/ff476881(v=vs.85).aspx#Debug
