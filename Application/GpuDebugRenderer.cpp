@@ -1,8 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 
-#pragma once
-
 #include "DX11Base/Dx11Device.h"
 #include "GpuDebugRenderer.h"
 
@@ -51,7 +49,8 @@ void gpuDebugStateCreate(GpuDebugState& gds)
 		debugLineBufferDesc.StructureByteStride = structureByteStride;
 		gds.gpuDebugLineBuffer = new RenderBuffer(debugLineBufferDesc);
 
-		CD3D11_UNORDERED_ACCESS_VIEW_DESC uavDesc(D3D11_UAV_DIMENSION_BUFFER);
+		D3D11_UNORDERED_ACCESS_VIEW_DESC uavDesc;
+		uavDesc.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
 		uavDesc.Format = DXGI_FORMAT_UNKNOWN;
 		uavDesc.Buffer.FirstElement = 0;
 		uavDesc.Buffer.NumElements = maxLineCount;
@@ -70,7 +69,8 @@ void gpuDebugStateCreate(GpuDebugState& gds)
 		debugLineBufferIndDesc.MiscFlags |= D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS;
 		gds.gpuDebugLineDispatchInd = new RenderBuffer(debugLineBufferIndDesc);
 
-		CD3D11_UNORDERED_ACCESS_VIEW_DESC uavDesc(D3D11_UAV_DIMENSION_BUFFER);
+		D3D11_UNORDERED_ACCESS_VIEW_DESC uavDesc;
+		uavDesc.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
 		uavDesc.Format = DXGI_FORMAT_R32_UINT;
 		uavDesc.Buffer.FirstElement = 0;
 		uavDesc.Buffer.NumElements = 4;

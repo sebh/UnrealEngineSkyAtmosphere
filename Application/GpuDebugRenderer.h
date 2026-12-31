@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Math.h"
+#include "math.h"
 #include <vector>
 
 #include "DirectXMath.h"
@@ -11,11 +11,11 @@ using namespace DirectX;
 
 struct GpuDebugState
 {
-	RenderBuffer* gpuDebugLineBuffer;
-	D3dShaderResourceView* gpuDebugLineBufferSRV;
-	D3dUnorderedAccessView* gpuDebugLineBufferUAV;
-	RenderBuffer* gpuDebugLineDispatchInd;
-	D3dUnorderedAccessView* gpuDebugLineDispatchIndUAV;
+	RenderBuffer* gpuDebugLineBuffer = nullptr;
+	D3dShaderResourceView* gpuDebugLineBufferSRV = nullptr;
+	D3dUnorderedAccessView* gpuDebugLineBufferUAV = nullptr;
+	RenderBuffer* gpuDebugLineDispatchInd = nullptr;
+	D3dUnorderedAccessView* gpuDebugLineDispatchIndUAV = nullptr;
 };
 
 

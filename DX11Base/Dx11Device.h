@@ -10,19 +10,28 @@
 #include <map>
 #include <string>
 #include <vector>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <windowsx.h>
-#include <atlbase.h>
 #include <d3d11.h>
 #include <d3d11_1.h>
 #include <d3d11_2.h>
 
 #include "DxMath.h"
 
+#ifndef ATLASSERT
+#include <crtdbg.h>
+#define ATLASSERT(expr) _ASSERT(expr)
+#endif
+
 // include the Direct3D Library file
+#ifdef _MSC_VER
 #pragma comment (lib, "d3d11.lib")
 #if DX_DEBUG_EVENT || DX_DEBUG_RESOURCE_NAME
 	#pragma comment( lib, "dxguid.lib")	// For debug name guid
+#endif
 #endif
 
 
@@ -64,7 +73,7 @@ public:
 	D3dRenderTargetView*					getBackBufferRT()	{ return mBackBufferRT; }
 
 #if DX_DEBUG_EVENT
-	CComPtr<ID3DUserDefinedAnnotation>		mUserDefinedAnnotation;
+	ID3DUserDefinedAnnotation*		mUserDefinedAnnotation = nullptr;
 #endif
 
 	void swap(bool vsyncEnabled);
@@ -109,11 +118,11 @@ private:
 	void internalInitialise(const HWND& hWnd);
 	void internalShutdown();
 
-	IDXGISwapChain*							mSwapchain;				// the pointer to the swap chain interface
-	D3dDevice*								mDev;					// the pointer to our Direct3D device interface
-	D3dRenderContext*						mDevcon;				// the pointer to our Direct3D device context
+	IDXGISwapChain*							mSwapchain = nullptr;				// the pointer to the swap chain interface
+	D3dDevice*								mDev = nullptr;					// the pointer to our Direct3D device interface
+	D3dRenderContext*						mDevcon = nullptr;				// the pointer to our Direct3D device context
 
-	D3dRenderTargetView*					mBackBufferRT;			// back buffer render target
+	D3dRenderTargetView*					mBackBufferRT = nullptr;			// back buffer render target
 
 	D3dViewport								mBackBufferViewport;
 };
@@ -164,7 +173,13 @@ private:
 	LPCWSTR mName;
 	bool released = false;
 };
-#define GPU_SCOPED_EVENT(timerName) ScopedGpuEvent gpuEvent##timerName##(L""#timerName)
+
+#define STRINGIFY_W(x)      L##x
+#define STRINGIFY_W_STR(x)  L"" STRINGIFY_W(#x) L""
+#define STRINGIFY(x)      #x
+#define STRINGIFY_STR(x)  "" STRINGIFY(x) ""
+
+#define GPU_SCOPED_EVENT(timerName) ScopedGpuEvent gpuEvent##timerName(STRINGIFY_W_STR(timerName))
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -176,7 +191,7 @@ class RenderBuffer
 {
 public:
 
-	RenderBuffer(D3dBufferDesc& mBufferDesc, void* initialData=nullptr);
+	RenderBuffer(const D3dBufferDesc& mBufferDesc, void* initialData=nullptr);
 	virtual ~RenderBuffer();
 
 
@@ -249,7 +264,7 @@ private:
 class Texture2D
 {
 public:
-	Texture2D(D3dTexture2dDesc& desc, D3dSubResourceData* initialData = nullptr);
+	Texture2D(const D3dTexture2dDesc& desc, D3dSubResourceData* initialData = nullptr);
 	virtual ~Texture2D();
 	static D3dTexture2dDesc initDepthStencilBuffer(uint32 width, uint32 height, bool uav);
 	static D3dTexture2dDesc initDefault(DXGI_FORMAT format, uint32 width, uint32 height, bool renderTarget, bool uav);
@@ -267,7 +282,7 @@ private:
 class Texture3D
 {
 public:
-	Texture3D(D3dTexture3dDesc& desc, D3dSubResourceData* initialData = nullptr);
+	Texture3D(const D3dTexture3dDesc& desc, D3dSubResourceData* initialData = nullptr);
 	virtual ~Texture3D();
 	static D3dTexture3dDesc initDefault(DXGI_FORMAT format, uint32 width, uint32 height, uint32 depth, bool renderTarget, bool uav);
 	D3dTexture3dDesc mDesc;
@@ -279,13 +294,13 @@ public:
 	std::vector<D3dUnorderedAccessView*> mUnorderedAccessViewMips;	// all levels
 private:
 	Texture3D();
-	Texture3D(Texture3D&);
+	Texture3D(const Texture3D&);
 };
 
 class SamplerState
 {
 public:
-	SamplerState(D3dSamplerDesc& desc);
+	SamplerState(const D3dSamplerDesc& desc);
 	virtual ~SamplerState();
 	static D3dSamplerDesc initLinearClamp();
 	static D3dSamplerDesc initPointClamp();
@@ -293,7 +308,7 @@ public:
 	ID3D11SamplerState* mSampler = nullptr;
 private:
 	SamplerState();
-	SamplerState(SamplerState&);
+	SamplerState(const SamplerState&);
 };
 
 
@@ -305,32 +320,32 @@ private:
 class DepthStencilState
 {
 public:
-	DepthStencilState(D3dDepthStencilDesc& desc);
+	DepthStencilState(const D3dDepthStencilDesc& desc);
 	virtual ~DepthStencilState();
 	static D3dDepthStencilDesc initDefaultDepthOnStencilOff();
 	static D3dDepthStencilDesc initDepthNoWriteStencilOff();
 	ID3D11DepthStencilState* mState;
 private:
 	DepthStencilState();
-	DepthStencilState(DepthStencilState&);
+	DepthStencilState(const DepthStencilState&);
 };
 
 class RasterizerState
 {
 public:
-	RasterizerState(D3dRasterizerDesc& desc);
+	RasterizerState(const D3dRasterizerDesc& desc);
 	virtual ~RasterizerState();
 	static D3dRasterizerDesc initDefaultState();
 	ID3D11RasterizerState* mState;
 private:
 	RasterizerState();
-	RasterizerState(RasterizerState&);
+	RasterizerState(const RasterizerState&);
 };
 
 class BlendState
 {
 public:
-	BlendState(D3dBlendDesc & desc);
+	BlendState(const D3dBlendDesc & desc);
 	virtual ~BlendState();
 	static D3dBlendDesc initDisabledState();
 	static D3dBlendDesc initPreMultBlendState();
@@ -339,7 +354,7 @@ public:
 	ID3D11BlendState* mState;
 private:
 	BlendState();
-	BlendState(BlendState&);
+	BlendState(const BlendState&);
 };
 
 
@@ -377,10 +392,10 @@ public:
 	void markDirty() { mDirty = true; }
 
 protected:
-	ID3D10Blob* mShaderBuffer;
-	const TCHAR* mFilename;
-	const char* mEntryFunction;
-	const char* mProfile;
+	ID3D10Blob* mShaderBuffer = nullptr;
+	const TCHAR* mFilename = nullptr;
+	const char* mEntryFunction = nullptr;
+	const char* mProfile = nullptr;
 	Macros mMacros;
 	bool mDirty = true;		// If dirty, needs to be recompiled
 
@@ -388,7 +403,7 @@ protected:
 
 private:
 	ShaderBase();
-	ShaderBase(ShaderBase&);
+	ShaderBase(const ShaderBase&);
 };
 
 class VertexShader : public ShaderBase
@@ -399,7 +414,7 @@ public:
 	void createInputLayout(InputLayoutDesc inputLayout, D3dInputLayout** layout);	// abstract that better
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11VertexShader* mVertexShader;
+	ID3D11VertexShader* mVertexShader = nullptr;
 };
 
 class PixelShader : public ShaderBase
@@ -409,7 +424,7 @@ public:
 	virtual ~PixelShader();
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11PixelShader* mPixelShader;
+	ID3D11PixelShader* mPixelShader = nullptr;
 };
 
 class HullShader : public ShaderBase
@@ -419,7 +434,7 @@ public:
 	virtual ~HullShader();
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11HullShader* mHullShader;
+	ID3D11HullShader* mHullShader = nullptr;
 };
 
 class DomainShader : public ShaderBase
@@ -429,7 +444,7 @@ public:
 	virtual ~DomainShader();
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11DomainShader* mDomainShader;
+	ID3D11DomainShader* mDomainShader = nullptr;
 };
 
 class GeometryShader : public ShaderBase
@@ -439,7 +454,7 @@ public:
 	virtual ~GeometryShader();
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11GeometryShader* mGeometryShader;
+	ID3D11GeometryShader* mGeometryShader = nullptr;
 };
 
 class ComputeShader : public ShaderBase
@@ -449,7 +464,7 @@ public:
 	virtual ~ComputeShader();
 	void setShader(D3dRenderContext& context);
 private:
-	ID3D11ComputeShader* mComputeShader;
+	ID3D11ComputeShader* mComputeShader = nullptr;
 };
 
 
@@ -528,12 +543,12 @@ private:
 		void initialize();
 		void release();
 
-		ID3D11Query* mDisjointQueries[V_GPU_TIMER_FRAMECOUNT];
-		ID3D11Query* mBeginQueries[V_GPU_TIMER_FRAMECOUNT];
-		ID3D11Query* mEndQueries[V_GPU_TIMER_FRAMECOUNT];
+		ID3D11Query* mDisjointQueries[V_GPU_TIMER_FRAMECOUNT] = {};
+		ID3D11Query* mBeginQueries[V_GPU_TIMER_FRAMECOUNT] = {};
+		ID3D11Query* mEndQueries[V_GPU_TIMER_FRAMECOUNT] = {};
 
 		/// The graph node associated to this timer
-		TimerGraphNode* mNode[V_GPU_TIMER_FRAMECOUNT];
+		TimerGraphNode* mNode[V_GPU_TIMER_FRAMECOUNT] = {};
 
 		bool mUsedThisFrame = false;	///! should be checked before querying data in case it is not used in some frames (also we only support one timer per name)
 		bool mEnded = false;			///! sanity check to make sure a stared element is ended
@@ -579,12 +594,12 @@ struct ScopedGpuTimer
 private:
 	ScopedGpuTimer() = delete;
 	ScopedGpuTimer(ScopedGpuTimer&) = delete;
-	const char* mName;
+	const char* mName = nullptr;
 	bool released = false;
 };
 
-#define GPU_SCOPED_TIMER(timerName, r, g, b) ScopedGpuTimer gpuTimer##timerName##(#timerName, r, g, b)
-#define GPU_SCOPED_TIMEREVENT(teName, r, g, b) GPU_SCOPED_EVENT(teName);GPU_SCOPED_TIMER(teName, r, g, b);
+#define GPU_SCOPED_TIMER(timerName, r, g, b) ScopedGpuTimer gpuTimer##timerName(STRINGIFY_STR(timerName), r, g, b)
+#define GPU_SCOPED_TIMEREVENT(teName, r, g, b) GPU_SCOPED_EVENT(teName);GPU_SCOPED_TIMER(teName, r, g, b)
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
